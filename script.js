@@ -2,14 +2,14 @@ import * as THREE from "three";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// ================================
-// 1. THREE.JS CINEMATIC PERFUME
-// ================================
+// =====================================
+// 1. SCENE SETUP
+// =====================================
 
 const canvas = document.querySelector("#perfumeCanvas");
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x090807, 0.055);
+scene.fog = new THREE.FogExp2(0x090807, 0.035);
 
 const camera = new THREE.PerspectiveCamera(
   35,
@@ -30,201 +30,490 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(canvas.clientWidth, canvas.clientHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.2;
+renderer.toneMappingExposure = 1.35;
 
-// Lights
+// =====================================
+// 2. CINEMATIC LIGHTING
+// =====================================
 
-const ambientLight = new THREE.AmbientLight(0xffffff, 1.1);
-scene.add(ambientLight);
+scene.add(new THREE.AmbientLight(0xffffff, 1.2));
 
-const goldLight = new THREE.PointLight(0xd9a653, 65, 12);
+const goldLight = new THREE.PointLight(0xe6b96f, 100, 12);
 goldLight.position.set(2, 2, 3);
 scene.add(goldLight);
 
-const sideLight = new THREE.PointLight(0x9a5422, 35, 10);
+const sideLight = new THREE.PointLight(0x9c5525, 75, 10);
 sideLight.position.set(-3, 0, 2);
 scene.add(sideLight);
 
-const backLight = new THREE.PointLight(0xffdca0, 50, 10);
+const backLight = new THREE.PointLight(0xffdca0, 120, 10);
 backLight.position.set(0, 2, -3);
 scene.add(backLight);
 
-// Main perfume group
+const bottomLight = new THREE.PointLight(0x9b642c, 35, 8);
+bottomLight.position.set(0, -2, 2);
+scene.add(bottomLight);
+
+// =====================================
+// 3. PERFUME COMPONENTS
+// =====================================
 
 const perfume = new THREE.Group();
 scene.add(perfume);
 
-// Bottle shape
-
-const bottleShape = new THREE.Shape();
-
-bottleShape.moveTo(-0.48, -0.75);
-bottleShape.lineTo(0.48, -0.75);
-bottleShape.quadraticCurveTo(0.58, -0.75, 0.58, -0.62);
-bottleShape.lineTo(0.58, 0.52);
-bottleShape.quadraticCurveTo(0.58, 0.68, 0.43, 0.68);
-bottleShape.lineTo(-0.43, 0.68);
-bottleShape.quadraticCurveTo(-0.58, 0.68, -0.58, 0.52);
-bottleShape.lineTo(-0.58, -0.62);
-bottleShape.quadraticCurveTo(-0.58, -0.75, -0.48, -0.75);
-
-const bottleGeometry = new THREE.ExtrudeGeometry(bottleShape, {
-  depth: 0.32,
-  bevelEnabled: true,
-  bevelSegments: 5,
-  steps: 1,
-  bevelSize: 0.055,
-  bevelThickness: 0.055,
-  curveSegments: 12
-});
-
-bottleGeometry.center();
-
-const bottleMaterial = new THREE.MeshPhysicalMaterial({
-  color: 0x9b632d,
-  metalness: 0.35,
-  roughness: 0.13,
-  transmission: 0.25,
-  transparent: true,
-  opacity: 0.94,
-  thickness: 1,
-  clearcoat: 1,
-  clearcoatRoughness: 0.08
-});
-
-const bottle = new THREE.Mesh(bottleGeometry, bottleMaterial);
-bottle.position.y = -0.05;
-perfume.add(bottle);
-
-// Bottle neck
-
-const neck = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.22, 0.22, 0.22, 48),
-  new THREE.MeshPhysicalMaterial({
-    color: 0xb68b4c,
-    metalness: 0.8,
-    roughness: 0.2
-  })
-);
-
-neck.position.y = 0.84;
-perfume.add(neck);
-
-// Golden cap
-
-const cap = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.27, 0.27, 0.4, 48, 1),
-  new THREE.MeshStandardMaterial({
-    color: 0xc4a064,
-    metalness: 0.9,
-    roughness: 0.19
-  })
-);
-
-cap.position.y = 1.13;
-perfume.add(cap);
-
-// Cap top detail
-
-const capTop = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.22, 0.27, 0.035, 48),
-  new THREE.MeshStandardMaterial({
-    color: 0xe1c18a,
-    metalness: 0.9,
-    roughness: 0.18
-  })
-);
-
-capTop.position.y = 1.35;
-perfume.add(capTop);
-
-// Front label
-
-const label = new THREE.Mesh(
-  new THREE.PlaneGeometry(0.82, 0.43),
-  new THREE.MeshBasicMaterial({
-    color: 0x17110b
-  })
-);
-
-label.position.set(0, -0.05, 0.225);
-perfume.add(label);
-
-// Decorative gold frame
-
-const frame = new THREE.Mesh(
-  new THREE.PlaneGeometry(0.76, 0.37),
-  new THREE.MeshBasicMaterial({
-    color: 0xc6a36a,
-    wireframe: true
-  })
-);
-
-frame.position.set(0, -0.05, 0.229);
-perfume.add(frame);
-
-// Orbit rings
-
-const rings = [];
-
-for (let i = 0; i < 3; i++) {
-  const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(1.25 + i * 0.16, 0.003, 8, 150),
-    new THREE.MeshBasicMaterial({
-      color: 0xb48a4e,
-      transparent: true,
-      opacity: 0.35 - i * 0.08
-    })
+function createBox(width, height, depth, material, x, y, z) {
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(width, height, depth),
+    material
   );
 
-  ring.rotation.x = 1.1 + i * 0.3;
-  ring.rotation.y = i * 0.5;
-  perfume.add(ring);
-  rings.push(ring);
+  mesh.position.set(x, y, z);
+  perfume.add(mesh);
+
+  return mesh;
 }
 
-// Floating particles
+function createCylinder(radiusTop, radiusBottom, height, material, x, y, z) {
+  const mesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(radiusTop, radiusBottom, height, 48),
+    material
+  );
 
-const particleCount = 450;
-const particlePositions = new Float32Array(particleCount * 3);
+  mesh.position.set(x, y, z);
+  perfume.add(mesh);
+
+  return mesh;
+}
+
+// Glass material
+
+const glassMaterial = new THREE.MeshPhysicalMaterial({
+  color: 0xe3c99e,
+  metalness: 0.05,
+  roughness: 0.08,
+  transmission: 0.9,
+  transparent: true,
+  opacity: 0.42,
+  thickness: 1,
+  clearcoat: 1,
+  clearcoatRoughness: 0.05
+});
+
+// Perfume liquid
+
+const liquidMaterial = new THREE.MeshPhysicalMaterial({
+  color: 0x9b5520,
+  metalness: 0.15,
+  roughness: 0.2,
+  transparent: true,
+  opacity: 0.88,
+  clearcoat: 1
+});
+
+const liquid = createBox(
+  0.98, 1.12, 0.35,
+  liquidMaterial,
+  0, -0.23, 0
+);
+
+// Main glass bottle
+
+const bottleBody = createBox(
+  1.3, 1.5, 0.55,
+  glassMaterial,
+  0, -0.12, 0
+);
+
+// Bottom glass base
+
+const bottleBase = createBox(
+  1.18, 0.12, 0.48,
+  new THREE.MeshPhysicalMaterial({
+    color: 0xc8a36c,
+    metalness: 0.45,
+    roughness: 0.12,
+    transparent: true,
+    opacity: 0.8
+  }),
+  0, -0.91, 0
+);
+
+// Gold collar
+
+const collar = createCylinder(
+  0.28, 0.28, 0.13,
+  new THREE.MeshStandardMaterial({
+    color: 0xb58a4c,
+    metalness: 0.95,
+    roughness: 0.2
+  }),
+  0, 0.72, 0
+);
+
+// Pump mechanism
+
+const pump = createCylinder(
+  0.105, 0.105, 0.38,
+  new THREE.MeshStandardMaterial({
+    color: 0xc4a36d,
+    metalness: 0.8,
+    roughness: 0.25
+  }),
+  0, 1.02, 0
+);
+
+// Spray nozzle
+
+const nozzle = createBox(
+  0.25, 0.12, 0.18,
+  new THREE.MeshStandardMaterial({
+    color: 0xd4b77b,
+    metalness: 0.9,
+    roughness: 0.2
+  }),
+  0, 1.25, 0
+);
+
+// Nozzle opening
+
+const nozzleHole = createCylinder(
+  0.035, 0.035, 0.03,
+  new THREE.MeshStandardMaterial({
+    color: 0x292018,
+    metalness: 0.5
+  }),
+  0.12, 1.25, 0.1
+);
+
+// Internal spray tube
+
+const tube = createCylinder(
+  0.018, 0.018, 0.95,
+  new THREE.MeshStandardMaterial({
+    color: 0xd5bd91,
+    metalness: 0.4,
+    roughness: 0.3
+  }),
+  0, 0.12, 0
+);
+
+// Luxury cap
+
+const cap = createCylinder(
+  0.29, 0.29, 0.43,
+  new THREE.MeshStandardMaterial({
+    color: 0xc29a58,
+    metalness: 0.95,
+    roughness: 0.17
+  }),
+  0, 1.53, 0
+);
+
+// Cap top
+
+const capTop = createCylinder(
+  0.25, 0.29, 0.045,
+  new THREE.MeshStandardMaterial({
+    color: 0xe4c48a,
+    metalness: 0.95,
+    roughness: 0.15
+  }),
+  0, 1.77, 0
+);
+
+// =====================================
+// 4. LABEL WITH REAL TEXTURE
+// =====================================
+
+const labelCanvas = document.createElement("canvas");
+labelCanvas.width = 512;
+labelCanvas.height = 256;
+
+const ctx = labelCanvas.getContext("2d");
+
+ctx.fillStyle = "#17110b";
+ctx.fillRect(0, 0, 512, 256);
+
+ctx.strokeStyle = "#c6a36a";
+ctx.lineWidth = 4;
+ctx.strokeRect(15, 15, 482, 226);
+
+ctx.fillStyle = "#dfc18a";
+ctx.font = "bold 66px Georgia";
+ctx.textAlign = "center";
+ctx.fillText("NOIRÉ", 256, 130);
+
+ctx.fillStyle = "#c6a36a";
+ctx.font = "20px Arial";
+ctx.fillText("EAU DE PARFUM", 256, 180);
+
+const labelTexture = new THREE.CanvasTexture(labelCanvas);
+
+const label = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.95, 0.47),
+  new THREE.MeshBasicMaterial({
+    map: labelTexture,
+    transparent: true
+  })
+);
+
+label.position.set(0, -0.1, 0.29);
+perfume.add(label);
+
+// =====================================
+// 5. GOLDEN PARTICLES
+// =====================================
+
+const particleCount = 650;
+const positions = new Float32Array(particleCount * 3);
 
 for (let i = 0; i < particleCount; i++) {
-  particlePositions[i * 3] = (Math.random() - 0.5) * 7;
-  particlePositions[i * 3 + 1] = (Math.random() - 0.5) * 7;
-  particlePositions[i * 3 + 2] = (Math.random() - 0.5) * 4;
+  positions[i * 3] = (Math.random() - 0.5) * 7;
+  positions[i * 3 + 1] = (Math.random() - 0.5) * 6;
+  positions[i * 3 + 2] = (Math.random() - 0.5) * 4;
 }
 
 const particleGeometry = new THREE.BufferGeometry();
 
 particleGeometry.setAttribute(
   "position",
-  new THREE.BufferAttribute(particlePositions, 3)
+  new THREE.BufferAttribute(positions, 3)
 );
+
+const particleMaterial = new THREE.PointsMaterial({
+  color: 0xd4aa67,
+  size: 0.022,
+  transparent: true,
+  opacity: 0.75
+});
 
 const particles = new THREE.Points(
   particleGeometry,
-  new THREE.PointsMaterial({
-    color: 0xc69d60,
-    size: 0.018,
-    transparent: true,
-    opacity: 0.7,
-    sizeAttenuation: true
-  })
+  particleMaterial
 );
 
 scene.add(particles);
 
-// ================================
-// 2. CINEMATIC ANIMATION
-// ================================
+// =====================================
+// 6. EXPLODED VIEW ANIMATION
+// =====================================
+
+const original = {
+  cap: cap.position.clone(),
+  capTop: capTop.position.clone(),
+  nozzle: nozzle.position.clone(),
+  nozzleHole: nozzleHole.position.clone(),
+  pump: pump.position.clone(),
+  collar: collar.position.clone(),
+  tube: tube.position.clone(),
+  body: bottleBody.position.clone(),
+  base: bottleBase.position.clone(),
+  liquid: liquid.position.clone(),
+  label: label.position.clone()
+};
+
+const cinematic = gsap.timeline({
+  scrollTrigger: {
+    trigger: ".hero",
+    start: "top top",
+    end: "+=2200",
+    scrub: 1,
+    pin: true,
+    anticipatePin: 1
+  }
+});
+
+// PHASE 1: DISASSEMBLY
+
+cinematic.to(cap.position, {
+  y: original.cap.y + 1.05,
+  duration: 1
+}, 0.15);
+
+cinematic.to(capTop.position, {
+  y: original.capTop.y + 1.1,
+  duration: 1
+}, 0.15);
+
+cinematic.to(nozzle.position, {
+  x: 0.65,
+  y: original.nozzle.y + 0.8,
+  rotationZ: 0.3,
+  duration: 1
+}, 0.22);
+
+cinematic.to(nozzleHole.position, {
+  x: 0.95,
+  y: original.nozzleHole.y + 0.85,
+  duration: 1
+}, 0.22);
+
+cinematic.to(pump.position, {
+  y: original.pump.y + 0.9,
+  duration: 1
+}, 0.28);
+
+cinematic.to(collar.position, {
+  y: original.collar.y + 0.55,
+  duration: 1
+}, 0.32);
+
+cinematic.to(tube.position, {
+  y: original.tube.y - 1.15,
+  duration: 1
+}, 0.38);
+
+cinematic.to(bottleBody.position, {
+  y: original.body.y - 0.25,
+  x: -0.15,
+  duration: 1
+}, 0.42);
+
+cinematic.to(bottleBase.position, {
+  y: original.base.y - 0.8,
+  duration: 1
+}, 0.42);
+
+cinematic.to(liquid.position, {
+  y: original.liquid.y - 0.55,
+  scaleY: 0.85,
+  duration: 1
+}, 0.45);
+
+cinematic.to(label.position, {
+  z: original.label.z + 0.65,
+  duration: 1
+}, 0.48);
+
+// Camera moves closer during disassembly
+
+cinematic.to(camera.position, {
+  z: 5.2,
+  duration: 1
+}, 0.35);
+
+// PHASE 2: REASSEMBLY
+
+const assembleAt = 0.68;
+
+cinematic.to(cap.position, {
+  x: original.cap.x,
+  y: original.cap.y,
+  z: original.cap.z,
+  duration: 1.1,
+  ease: "power2.inOut"
+}, assembleAt);
+
+cinematic.to(capTop.position, {
+  x: original.capTop.x,
+  y: original.capTop.y,
+  z: original.capTop.z,
+  duration: 1.1,
+  ease: "power2.inOut"
+}, assembleAt);
+
+cinematic.to(nozzle.position, {
+  x: original.nozzle.x,
+  y: original.nozzle.y,
+  z: original.nozzle.z,
+  rotationZ: 0,
+  duration: 1.1,
+  ease: "power2.inOut"
+}, assembleAt);
+
+cinematic.to(nozzleHole.position, {
+  x: original.nozzleHole.x,
+  y: original.nozzleHole.y,
+  z: original.nozzleHole.z,
+  duration: 1.1,
+  ease: "power2.inOut"
+}, assembleAt);
+
+cinematic.to(pump.position, {
+  x: original.pump.x,
+  y: original.pump.y,
+  z: original.pump.z,
+  duration: 1.1,
+  ease: "power2.inOut"
+}, assembleAt);
+
+cinematic.to(collar.position, {
+  x: original.collar.x,
+  y: original.collar.y,
+  z: original.collar.z,
+  duration: 1.1,
+  ease: "power2.inOut"
+}, assembleAt);
+
+cinematic.to(tube.position, {
+  x: original.tube.x,
+  y: original.tube.y,
+  z: original.tube.z,
+  duration: 1.1,
+  ease: "power2.inOut"
+}, assembleAt);
+
+cinematic.to(bottleBody.position, {
+  x: original.body.x,
+  y: original.body.y,
+  z: original.body.z,
+  duration: 1.1,
+  ease: "power2.inOut"
+}, assembleAt);
+
+cinematic.to(bottleBase.position, {
+  x: original.base.x,
+  y: original.base.y,
+  z: original.base.z,
+  duration: 1.1,
+  ease: "power2.inOut"
+}, assembleAt);
+
+cinematic.to(liquid.position, {
+  x: original.liquid.x,
+  y: original.liquid.y,
+  z: original.liquid.z,
+  scaleY: 1,
+  duration: 1.1,
+  ease: "power2.inOut"
+}, assembleAt);
+
+cinematic.to(label.position, {
+  x: original.label.x,
+  y: original.label.y,
+  z: original.label.z,
+  duration: 1.1,
+  ease: "power2.inOut"
+}, assembleAt);
+
+cinematic.to(camera.position, {
+  z: 6.5,
+  duration: 1.2
+}, assembleAt);
+
+// FINAL HERO ROTATION
+
+cinematic.to(perfume.rotation, {
+  y: Math.PI * 0.3,
+  x: 0.08,
+  duration: 1
+}, 0.85);
+
+// =====================================
+// 7. MOUSE INTERACTION
+// =====================================
 
 let mouseX = 0;
 let mouseY = 0;
 
 window.addEventListener("mousemove", (event) => {
-  mouseX = (event.clientX / window.innerWidth - 0.5) * 0.5;
-  mouseY = (event.clientY / window.innerHeight - 0.5) * 0.3;
+  mouseX = (event.clientX / window.innerWidth - 0.5) * 0.35;
+  mouseY = (event.clientY / window.innerHeight - 0.5) * 0.2;
 });
+
+// =====================================
+// 8. RENDER LOOP
+// =====================================
 
 const clock = new THREE.Clock();
 
@@ -233,39 +522,37 @@ function animate() {
 
   const time = clock.getElapsedTime();
 
-  // Floating perfume motion
-  perfume.position.y = Math.sin(time * 0.8) * 0.08;
+  perfume.position.y = Math.sin(time * 0.8) * 0.035;
 
-  // Gentle rotation
-  perfume.rotation.y += (mouseX * 0.5 - perfume.rotation.y) * 0.025;
-  perfume.rotation.x += (-mouseY * 0.3 - perfume.rotation.x) * 0.025;
+  // Subtle movement without overriding scroll rotation
+  perfume.rotation.x +=
+    (mouseY * 0.12 - perfume.rotation.x) * 0.003;
 
-  // Ring movement
-  rings.forEach((ring, index) => {
-    ring.rotation.z = time * (0.12 + index * 0.04);
-  });
+  perfume.rotation.y += mouseX * 0.001;
 
-  // Floating particles
-  const positions = particleGeometry.attributes.position.array;
+  const particlePositions =
+    particleGeometry.attributes.position.array;
 
   for (let i = 0; i < particleCount; i++) {
-    positions[i * 3 + 1] += 0.002;
+    particlePositions[i * 3 + 1] += 0.0015;
 
-    if (positions[i * 3 + 1] > 3.5) {
-      positions[i * 3 + 1] = -3.5;
+    if (particlePositions[i * 3 + 1] > 3) {
+      particlePositions[i * 3 + 1] = -3;
     }
-
-    positions[i * 3] += Math.sin(time + i) * 0.0008;
   }
 
   particleGeometry.attributes.position.needsUpdate = true;
+
+  goldLight.intensity = 100 + Math.sin(time * 1.5) * 12;
 
   renderer.render(scene, camera);
 }
 
 animate();
 
-// Responsive canvas
+// =====================================
+// 9. RESPONSIVE RESIZE
+// =====================================
 
 function resizeScene() {
   const width = canvas.clientWidth;
@@ -278,31 +565,26 @@ function resizeScene() {
 
   renderer.setSize(width, height);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  ScrollTrigger.refresh();
 }
 
 window.addEventListener("resize", resizeScene);
 
-// ================================
-// 3. GSAP INTRO ANIMATION
-// ================================
+// =====================================
+// 10. INTRO ANIMATION
+// =====================================
 
 const loader = document.querySelector(".loader");
 
-const introAnimation = gsap.timeline({
-  defaults: {
-    ease: "power3.out"
-  }
-});
+const intro = gsap.timeline();
 
-introAnimation
-  .to(".loader-line::after", {
-    scaleX: 1,
-    duration: 1
-  })
-  .to(".loader", {
+intro
+  .to(loader, {
     yPercent: -100,
-    duration: 1.1,
+    duration: 1.2,
     ease: "power4.inOut",
+    delay: 0.5,
     onComplete: () => {
       loader.style.display = "none";
     }
@@ -311,49 +593,34 @@ introAnimation
     y: -30,
     opacity: 0,
     duration: 0.8
-  }, "-=0.5")
+  }, "-=0.4")
   .from(".hero-copy .eyebrow", {
     y: 25,
     opacity: 0,
-    duration: 0.8
-  }, "-=0.4")
+    duration: 0.7
+  }, "-=0.3")
   .from(".hero h1", {
-    y: 90,
+    y: 80,
     opacity: 0,
-    duration: 1.2,
-    stagger: 0.15
-  }, "-=0.5")
+    duration: 1.2
+  }, "-=0.3")
   .from(".hero-description, .hero-copy .gold-button", {
     y: 25,
     opacity: 0,
-    duration: 0.8,
-    stagger: 0.2
-  }, "-=0.6")
-  .from(".visual-label, .visual-index", {
-    opacity: 0,
-    duration: 1
+    stagger: 0.2,
+    duration: 0.8
   }, "-=0.5");
 
-// ================================
-// 4. SCROLL ANIMATIONS
-// ================================
-
-gsap.from(".intro .eyebrow", {
-  scrollTrigger: {
-    trigger: ".intro",
-    start: "top 75%"
-  },
-  y: 30,
-  opacity: 0,
-  duration: 1
-});
+// =====================================
+// 11. OTHER PAGE ANIMATIONS
+// =====================================
 
 gsap.from(".intro h2", {
   scrollTrigger: {
     trigger: ".intro",
-    start: "top 70%"
+    start: "top 75%"
   },
-  y: 70,
+  y: 60,
   opacity: 0,
   duration: 1.2
 });
@@ -361,97 +628,43 @@ gsap.from(".intro h2", {
 gsap.from(".intro > p:last-of-type", {
   scrollTrigger: {
     trigger: ".intro",
-    start: "top 60%"
+    start: "top 65%"
   },
-  y: 25,
+  y: 30,
   opacity: 0,
   duration: 1
 });
-
-// Product cards
-
-gsap.from(".product-card", {
-  scrollTrigger: {
-    trigger: ".product-grid",
-    start: "top 80%"
-  },
-  y: 80,
-  opacity: 0,
-  duration: 1,
-  stagger: 0.2
-});
-
-// Section heading
 
 gsap.from(".section-heading", {
   scrollTrigger: {
     trigger: ".collection",
     start: "top 75%"
   },
-  y: 45,
+  y: 40,
   opacity: 0,
   duration: 1
 });
 
-// Statement
+gsap.from(".product-card", {
+  scrollTrigger: {
+    trigger: ".product-grid",
+    start: "top 80%"
+  },
+  y: 65,
+  opacity: 0,
+  stagger: 0.2,
+  duration: 1
+});
 
 gsap.from(".statement h2", {
   scrollTrigger: {
     trigger: ".statement",
     start: "top 75%"
   },
-  y: 80,
+  y: 70,
   opacity: 0,
-  duration: 1.3
+  duration: 1.2
 });
-
-gsap.from(".statement .gold-button", {
-  scrollTrigger: {
-    trigger: ".statement",
-    start: "top 65%"
-  },
-  y: 25,
-  opacity: 0,
-  duration: 1
-});
-
-// ================================
-// 5. SCROLL-BASED 3D MOVEMENT
-// ================================
-
-gsap.to(perfume.rotation, {
-  y: Math.PI * 0.45,
-  x: 0.12,
-  scrollTrigger: {
-    trigger: ".hero",
-    start: "top top",
-    end: "bottom top",
-    scrub: 1.5
-  }
-});
-
-gsap.to(perfume.position, {
-  x: 0.65,
-  y: -0.2,
-  scrollTrigger: {
-    trigger: ".hero",
-    start: "top top",
-    end: "bottom top",
-    scrub: 1.5
-  }
-});
-
-gsap.to(camera.position, {
-  z: 5.6,
-  scrollTrigger: {
-    trigger: ".hero",
-    start: "top top",
-    end: "bottom top",
-    scrub: 1.5
-  }
-});
-
-// Refresh scroll measurements after loading
 
 window.addEventListener("load", () => {
   resizeScene();

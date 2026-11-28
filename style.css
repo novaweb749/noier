@@ -621,3 +621,46 @@ footer > span {
     text-align: center;
   }
 }
+/* NOIRÉ — EXPLODED CINEMATIC SCENE */
+
+.hero {
+  isolation: isolate;
+}
+
+.hero-visual {
+  z-index: 2;
+}
+
+.hero-copy {
+  z-index: 5;
+}
+
+.hero-bottom {
+  z-index: 6;
+}
+
+#perfumeCanvas {
+  cursor: grab;
+}
+
+.hero-visual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 35%,
+    rgba(9, 8, 7, .35) 100%
+  );
+}
+
+@media (max-width: 650px) {
+  .hero-visual {
+    z-index: 2;
+  }
+
+  .hero-copy {
+    z-index: 5;
+  }
+}
