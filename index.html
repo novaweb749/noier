@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090807">
+  <title>NOIRÉ — Luxury Fragrance</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+</head>
+
+<body>
+  <div class="loader">
+    <div class="loader-line"></div>
+    <p>NOIRÉ</p>
+    <span>THE ART OF SCENT</span>
+  </div>
+
+  <div class="noise"></div>
+
+  <header class="navbar">
+    <a href="#" class="logo">NOIRÉ<span>.</span></a>
+
+    <nav>
+      <a href="#home">HOME</a>
+      <a href="#collection">COLLECTION</a>
+      <a href="#story">OUR STORY</a>
+    </nav>
+
+    <a href="#collection" class="nav-cta">DISCOVER <span>↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-glow"></div>
+
+      <div class="hero-copy">
+        <p class="eyebrow">THE NEW ERA OF PERFUMERY</p>
+        <h1>SCENT<br>OF <em>POWER.</em></h1>
+        <p class="hero-description">
+          A fragrance is more than a scent.<br>
+          It's the signature you leave behind.
+        </p>
+        <a href="#collection" class="gold-button">EXPLORE THE COLLECTION <span>↗</span></a>
+      </div>
+
+      <div class="hero-visual">
+        <canvas id="perfumeCanvas"></canvas>
+        <div class="visual-label">NO. 01 — THE SIGNATURE</div>
+        <div class="visual-index">01 <span>/</span> 03</div>
+      </div>
+
+      <div class="hero-bottom">
+        <span>EAU DE PARFUM — 100 ML</span>
+        <span>CRAFTED TO BE REMEMBERED</span>
+        <span class="scroll-indicator">SCROLL TO DISCOVER ↓</span>
+      </div>
+    </section>
+
+    <section class="intro" id="story">
+      <p class="eyebrow">BEYOND THE ORDINARY</p>
+      <h2>Some things are<br>felt. <em>Never seen.</em></h2>
+      <p>
+        NOIRÉ is an exploration of contrast — warmth and darkness,
+        elegance and intensity. Created for those who make an impression
+        without saying a word.
+      </p>
+      <div class="intro-line"></div>
+    </section>
+
+    <section class="collection" id="collection">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">THE NOIRÉ SELECTION</p>
+          <h2>THE <em>COLLECTION</em></h2>
+        </div>
+        <span>01 — 03</span>
+      </div>
+
+      <div class="product-grid">
+        <article class="product-card">
+          <div class="product-image product-one">
+            <div class="bottle-art bottle-amber">
+              <div class="bottle-cap"></div>
+              <div class="bottle-neck"></div>
+              <div class="bottle-body">
+                <span>NOIRÉ</span>
+                <small>AMBER / 01</small>
+              </div>
+            </div>
+            <span class="product-number">01</span>
+          </div>
+          <div class="product-info">
+            <div>
+              <h3>AMBER OUD</h3>
+              <p>Warm · Deep · Magnetic</p>
+            </div>
+            <span>$120</span>
+          </div>
+        </article>
+
+        <article class="product-card">
+          <div class="product-image product-two">
+            <div class="bottle-art bottle-black">
+              <div class="bottle-cap"></div>
+              <div class="bottle-neck"></div>
+              <div class="bottle-body">
+                <span>NOIRÉ</span>
+                <small>ÉCLIPSE / 02</small>
+              </div>
+            </div>
+            <span class="product-number">02</span>
+          </div>
+          <div class="product-info">
+            <div>
+              <h3>ÉCLIPSE</h3>
+              <p>Dark · Bold · Refined</p>
+            </div>
+            <span>$145</span>
+          </div>
+        </article>
+
+        <article class="product-card">
+          <div class="product-image product-three">
+            <div class="bottle-art bottle-gold">
+              <div class="bottle-cap"></div>
+              <div class="bottle-neck"></div>
+              <div class="bottle-body">
+                <span>NOIRÉ</span>
+                <small>PURE / 03</small>
+              </div>
+            </div>
+            <span class="product-number">03</span>
+          </div>
+          <div class="product-info">
+            <div>
+              <h3>PURE GOLD</h3>
+              <p>Bright · Smooth · Timeless</p>
+            </div>
+            <span>$135</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="statement">
+      <p class="eyebrow">LEAVE AN IMPRESSION</p>
+      <h2>YOUR PRESENCE.<br><em>YOUR SIGNATURE.</em></h2>
+      <a href="#home" class="gold-button">BACK TO THE TOP ↑</a>
+    </section>
+  </main>
+
+  <footer>
+    <a href="#" class="logo">NOIRÉ<span>.</span></a>
+    <p>THE ART OF SCENT — EST. 2026</p>
+    <span>© NOIRÉ. ALL RIGHTS RESERVED.</span>
+  </footer>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
